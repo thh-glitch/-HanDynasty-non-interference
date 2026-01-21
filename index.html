@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中一歷史：漢初的治國攻略 v2.0</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --text-primary: #f0f0f0;
+            --text-dim: #aaa;
+            --accent-gold: #ffc107; /* 皇室金 */
+            --accent-red: #ff4d4d;  /* 危機紅 */
+            --accent-green: #4caf50; /* 繁榮綠 */
+            --accent-blue: #2196f3; /* 資訊藍 */
+            --font-main: 'Microsoft JhengHei', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            line-height: 1.8;
+            padding-bottom: 5rem;
+            overflow-x: hidden;
+        }
+
+        /* 頂部導航 */
+        header {
+            background: linear-gradient(180deg, #000 0%, #1a1a1a 100%);
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 2px solid var(--accent-gold);
+            margin-bottom: 2rem;
+        }
+        
+        h1 { font-size: 2rem; color: var(--accent-gold); margin-bottom: 0.5rem; letter-spacing: 2px; }
+        .subtitle { color: var(--text-dim); font-size: 0.9rem; }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* 章節模組 */
+        .section {
+            background: #252525;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            opacity: 0.3; 
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+            border-left: 5px solid #444;
+            filter: blur(2px);
+            pointer-events: none;
+        }
+
+        .section.active {
+            opacity: 1;
+            transform: translateY(0);
+            border-left-color: var(--accent-gold);
+            filter: blur(0);
+            pointer-events: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .step-tag {
+            background: var(--accent-gold);
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        h2 { margin-bottom: 1rem; font-size: 1.5rem; }
+
+        /* 按鈕樣式 */
+        .btn {
+            background: transparent;
+            border: 2px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 1rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .btn:hover { background: var(--accent-gold); color: #000; transform: scale(1.05); }
+        .btn-red { border-color: var(--accent-red); color: var(--accent-red); }
+        .btn-red:hover { background: var(--accent-red); color: white; }
+
+        /* Step 1: 診斷卡 */
+        .status-card {
+            background: #000; padding: 1.5rem; border: 1px dashed #666; margin-top: 1rem; display: none;
+        }
+        .interactive-text {
+            border-bottom: 1px dashed var(--accent-gold); cursor: pointer; color: var(--accent-gold);
+        }
+        .interactive-text:hover { color: #fff; background: rgba(255, 193, 7, 0.2); }
+        
+        /* 彈出提示框 */
+        .pop-up-box {
+            background: #222; border: 1px solid var(--accent-blue); padding: 1rem; margin-top: 0.5rem; 
+            display: none; border-radius: 8px; font-size: 0.9rem; color: #ddd;
+        }
+
+        /* Step 2: 對比開關 */
+        .policy-switch {
+            display: flex; justify-content: space-around; margin: 2rem 0; background: #000; border-radius: 10px; padding: 10px;
+        }
+        .policy-option {
+            padding: 1rem; text-align: center; opacity: 0.5; transition: 0.3s; width: 45%; border-radius: 8px; cursor: pointer;
+        }
+        .policy-option.selected {
+            opacity: 1; background: #333; border: 1px solid var(--accent-gold);
+        }
+
+        /* Step 3: 國庫動畫 */
+        .treasury-box {
+            border: 2px solid var(--accent-green); padding: 1rem; text-align: center; margin-top: 1rem;
+            height: 120px; display: flex; align-items: center; justify-content: center; flex-direction: column;
+        }
+        .coin-pile { font-size: 3rem; margin-top: 10px; }
+
+        /* Step 4: 危機儀表板 */
+        .crisis-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .crisis-btn {
+            background: #111; border: 1px solid #444; padding: 1rem; text-align: center; cursor: pointer; border-radius: 8px; transition: 0.3s;
+        }
+        .crisis-btn:hover { border-color: var(--accent-red); background: #2a0a0a; }
+        .crisis-btn.active { background: var(--accent-red); color: white; border-color: var(--accent-red); }
+        
+        .crisis-detail {
+            background: rgba(255, 77, 77, 0.1);
+            border-left: 4px solid var(--accent-red);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            display: none;
+        }
+        .history-term {
+            color: var(--accent-gold); font-weight: bold; background: rgba(0,0,0,0.5); padding: 2px 5px; border-radius: 4px;
+        }
+
+        /* 提示框 */
+        .info-box {
+            background: rgba(255, 193, 7, 0.1); border-left: 4px solid var(--accent-gold); padding: 1rem; margin-top: 1rem; font-size: 0.9rem;
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="font-size: 3rem; margin-bottom: 10px;">📜</div>
+    <h1>漢初：無為而治</h1>
+    <div class="subtitle">中一級中國歷史互動教材</div>
+    <div style="margin-top: 10px; color: #888;">課題：從「休息」到「積弊」</div>
+</header>
+
+<div class="container">
+
+    <div id="step-1" class="section active">
+        <span class="step-tag">第一關：把脈診斷 (背景)</span>
+        <h2>1. 漢朝剛建立，國家怎麼了？</h2>
+        <p>經過秦朝暴政與楚漢相爭，現在的中國滿目瘡痍。請進行國情掃描：</p>
+        
+        <button class="btn" onclick="revealBackground()">🔍 掃描國家現況</button>
+
+        <div id="bg-result" class="status-card">
+            <h3 style="color: var(--accent-red); border-bottom: 1px solid #444; padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                [ 診斷報告：國力衰弱，經濟疲憊 ]
+            </h3>
+            <ul style="list-style: none;">
+                <li style="margin-bottom: 15px;">📉 <strong>人口：</strong>死傷大半，勞動力極度不足。</li>
+                <li style="margin-bottom: 15px;">💰 <strong>經濟：</strong>庫房空虛，物價飛漲。</li>
+                <li style="margin-bottom: 15px;">
+                    🐎 <strong>物資：</strong>
+                    <span class="interactive-text" onclick="showHorseInfo()">天子不能具鈞駟 (按此查看)</span>
+                </li>
+            </ul>
+
+            <div id="horse-info" class="pop-up-box">
+                <strong>💡 史實解密：</strong><br>
+                「天子不能具鈞駟」意思就是連堂堂皇帝，要找四匹「同樣顏色」的馬來拉車都找不到（只能坐牛車）。<br>
+                <span style="color: var(--accent-blue)">這反映了漢初物資嚴重匱乏，國家窮到連馬都沒有！</span>
+            </div>
+
+            <button class="btn" onclick="goToStep(2)" style="margin-top: 1.5rem;">制定對策 >></button>
+        </div>
+    </div>
+
+    <div id="step-2" class="section">
+        <span class="step-tag">第二關：對症下藥 (內容)</span>
+        <h2>2. 應該用什麼方法治理？</h2>
+        <p>面對國力衰弱，漢初君主決定採用道家的<strong>「無為而治」</strong>。這跟秦朝有什麼不同？</p>
+
+        <div class="policy-switch">
+            <div id="opt-qin" class="policy-option" onclick="selectPolicy('qin')">
+                <h3>秦朝 (法家)</h3>
+                <div style="font-size: 2rem;">😡</div>
+                <p>嚴刑峻法</p>
+                <p>賦稅極重 (泰半之賦)</p>
+                <p>不斷徵兵服役</p>
+            </div>
+            <div id="opt-han" class="policy-option" onclick="selectPolicy('han')">
+                <h3>漢初 (道家)</h3>
+                <div style="font-size: 2rem;">😴</div>
+                <p>寬省刑法</p>
+                <p>輕徭薄賦</p>
+                <p>與民休息</p>
+            </div>
+        </div>
+
+        <div id="policy-detail" style="display:none;">
+            <div class="info-box">
+                <strong>📝 筆記重點 (請抄錄)：</strong>
+                <p style="margin-top: 0.5rem; color: var(--accent-gold); font-weight: bold;">
+                    行「無為而治」之策，與民休息，減少對人民的干預，重視農耕。
+                </p>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li><strong>賦稅：</strong>由秦朝的重稅，減至<span class="history-term">十五稅一</span> (甚至三十稅一)。</li>
+                    <li><strong>刑罰：</strong>廢除肉刑，減輕刑罰。</li>
+                </ul>
+            </div>
+            <button class="btn" onclick="goToStep(3)">看看幾十年後的結果 >></button>
+        </div>
+    </div>
+
+    <div id="step-3" class="section">
+        <span class="step-tag">第三關：收穫成果 (成效)</span>
+        <h2>3. 幾十年不折騰，結果如何？</h2>
+        <p>到了漢文帝、漢景帝時期，國家累積了驚人的財富。</p>
+        
+        <div class="treasury-box">
+            <div id="treasury-text">國庫狀況：空空如也</div>
+            <div id="coin-anim" class="coin-pile">🕸️</div>
+        </div>
+
+        <p style="text-align: center; margin-top: 1rem;">
+            <button class="btn" onclick="fillTreasury()">💰 快進時間 (文景之治)</button>
+        </p>
+
+        <div id="result-text" style="display:none; margin-top: 1rem;">
+            <h3 style="color: var(--accent-green);">✨ 盛世出現：文景之治</h3>
+            <p>史書記載：糧倉的糧食多到腐爛，穿錢的繩子多到斷裂。</p>
+            <div class="info-box">
+                這為後來漢武帝的強盛奠定了物質基礎（有錢才能打仗）。
+            </div>
+            <button class="btn btn-red" onclick="goToStep(4)">但是...有副作用嗎？ >></button>
+        </div>
+    </div>
+
+    <div id="step-4" class="section">
+        <span class="step-tag">第四關：隱藏的危機 (積弊)</span>
+        <h2>4. 「不管」也有壞處嗎？</h2>
+        <p>「無為」雖然讓國家有錢，但也因為管得太少，在政治、經濟、外交上養出了「大怪獸」。</p>
+        <p style="color: #aaa; font-size: 0.9rem;">請點擊下方按鈕，檢測三大積弊：</p>
+
+        <div class="crisis-dashboard">
+            <div class="crisis-btn" onclick="showCrisis('pol')">🏛️ 政治危機<br><small>(郡國坐大)</small></div>
+            <div class="crisis-btn" onclick="showCrisis('eco')">💰 經濟危機<br><small>(商人專橫)</small></div>
+            <div class="crisis-btn" onclick="showCrisis('dip')">⚔️ 外交危機<br><small>(屈辱和親)</small></div>
+        </div>
+
+        <div id="crisis-pol" class="crisis-detail">
+            <h3>🔴 政治：郡國坐大，威脅中央</h3>
+            <p><strong>制度背景：</strong>漢初實行<span class="history-term">郡國制</span>（中央行郡縣，地方行分封）。</p>
+            <p><strong>危機：</strong>分封出去的諸侯王勢力越來越大，擁有自己的軍隊和稅收，不聽皇帝的話。</p>
+            <p><strong>結果：</strong>漢景帝嘗試<span class="history-term">削藩</span>（削減諸侯權力），結果引發了<strong><span class="history-term">七國之亂</span></strong>。</p>
+        </div>
+
+        <div id="crisis-eco" class="crisis-detail">
+            <h3>🔴 經濟：私自鑄幣，操控民生</h3>
+            <p><strong>放任後果：</strong>政府不干預經濟，甚至允許民間<span class="history-term">私自鑄幣</span>（自己造錢）。</p>
+            <p><strong>危機：</strong>富商和諸侯控制了國家經濟。他們在天災時故意收起貨物不賣，推高物價，這叫做<strong><span class="history-term">囤積居奇</span></strong>。</p>
+            <p><strong>結果：</strong>社會貧富懸殊，商人比皇帝還有錢！</p>
+        </div>
+
+        <div id="crisis-dip" class="crisis-detail">
+            <h3>🔴 外交：國力不足，屈辱和親</h3>
+            <p><strong>外患：</strong>北方<strong><span class="history-term">匈奴</span></strong>強大，經常南下搶掠。</p>
+            <p><strong>無奈之舉：</strong>漢初打不過（如白登之圍），只能送公主去結婚，並每年送大量禮物，這叫做<strong><span class="history-term">和親</span></strong>。</p>
+            <p><strong>結果：</strong>陷入惡性循環，匈奴拿了錢照樣打你。</p>
+        </div>
+
+        <div id="final-summary" style="display:none; margin-top: 2rem; text-align: center; border-top: 1px dashed #555; padding-top: 1rem;">
+            <p>這些問題（積弊）越來越嚴重...</p>
+            <p>所以，下一任皇帝<strong>漢武帝</strong>決定不再「無為」，改為「有為」！</p>
+            <h3 style="color: var(--accent-gold); margin-top: 1rem;">本課結束</h3>
+            <button class="btn" onclick="location.reload()">🔄 重新學習</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // 追蹤 Step 4 的閱讀進度
+    let crisisRead = { pol: false, eco: false, dip: false };
+
+    // 步驟跳轉
+    function goToStep(num) {
+        const next = document.getElementById(`step-${num}`);
+        next.classList.add('active');
+        setTimeout(() => {
+            next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+    }
+
+    // Step 1: 顯示背景
+    function revealBackground() {
+        const bg = document.getElementById('bg-result');
+        bg.style.display = 'block';
+        bg.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 500 });
+    }
+
+    // Step 1: 馬匹互動
+    function showHorseInfo() {
+        const info = document.getElementById('horse-info');
+        if (info.style.display === 'block') {
+            info.style.display = 'none';
+        } else {
+            info.style.display = 'block';
+            info.style.animation = 'fadeIn 0.5s';
+        }
+    }
+
+    // Step 2: 政策選擇
+    function selectPolicy(type) {
+        document.querySelectorAll('.policy-option').forEach(el => el.classList.remove('selected'));
+        document.getElementById(`opt-${type}`).classList.add('selected');
+
+        if (type === 'han') {
+            document.getElementById('policy-detail').style.display = 'block';
+        } else {
+            alert("秦朝的高壓統治已經失敗了，人民不想再打仗了！");
+        }
+    }
+
+    // Step 3: 國庫動畫
+    function fillTreasury() {
+        const text = document.getElementById('treasury-text');
+        const icon = document.getElementById('coin-anim');
+        const result = document.getElementById('result-text');
+
+        text.innerText = "時間飛逝...";
+        let count = 0;
+        let interval = setInterval(() => {
+            count++;
+            icon.innerText = "💰".repeat(count % 5 + 1);
+            if (count > 8) {
+                clearInterval(interval);
+                text.innerText = "文景之治：國家富裕";
+                icon.innerText = "💰💰💰💰💰";
+                result.style.display = 'block';
+            }
+        }, 200);
+    }
+
+    // Step 4: 危機展示
+    function showCrisis(type) {
+        // 隱藏所有
+        document.querySelectorAll('.crisis-detail').forEach(d => d.style.display = 'none');
+        document.querySelectorAll('.crisis-btn').forEach(b => b.classList.remove('active'));
+
+        // 顯示當前
+        document.getElementById(`crisis-${type}`).style.display = 'block';
+        // 簡單的高亮邏輯
+        const btns = document.querySelectorAll('.crisis-btn');
+        if(type === 'pol') btns[0].classList.add('active');
+        if(type === 'eco') btns[1].classList.add('active');
+        if(type === 'dip') btns[2].classList.add('active');
+
+        // 記錄進度
+        crisisRead[type] = true;
+
+        // 如果三個都看過，顯示總結
+        if (crisisRead.pol && crisisRead.eco && crisisRead.dip) {
+            document.getElementById('final-summary').style.display = 'block';
+        }
+    }
+</script>
+
+</body>
+</html>
